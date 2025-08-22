@@ -1,0 +1,64 @@
+<script setup>
+  import { ref, onMounted, defineProps, reactive } from 'vue'
+  import JobListing from './JobListing.vue'
+  import { RouterLink } from 'vue-router'
+  import axios from 'axios'
+  import PulseLoader from 'vue-spinner/src/PulseLoader.vue'
+
+  defineProps({
+    limit: {
+      type: Number,
+    },
+    showViewAll: {
+      type: Boolean,
+      default: false
+    }
+  })
+
+  // const jobs = ref([])
+  const state = reactive({
+    jobs: [],
+    loading: true,
+    error: null
+  })
+
+  onMounted(async () => {
+    try {
+      const response = await axios.get('http://localhost:3001/jobs')
+      // jobs.value = response.data
+      
+      state.jobs = response.data
+    } catch (error) {
+      console.error('Error fetching jobs:', error)
+    } finally {
+      state.loading = false
+    }
+  })
+</script>
+
+<template>
+    <section class="bg-blue-50 px-4 py-10">
+      <div class="container-xl lg:container m-auto">
+        <h2 class="text-3xl font-bold text-green-500 mb-6 text-center">
+          Browse Jobs
+        </h2>
+
+        <PulseLoader v-if="state.loading" class="text-center text-gray-500 py-6" />
+
+        <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- <JobListing v-for="job in jobs.slice(0, limit || jobs.length)" :key="job.id" :job="job" /> -->
+          <JobListing v-for="job in state.jobs.slice(0, limit || state.jobs.length)" :key="job.id" :job="job" />
+        </div>
+      </div>
+    </section>
+
+    <section v-if="showViewAll">
+    <section class="m-auto max-w-lg my-10 px-6">
+      <RouterLink
+        to="/jobs"
+        class="block bg-black text-white text-center py-4 px-6 rounded-xl hover:bg-gray-700"
+          >View All Jobs</RouterLink
+        >
+      </section>
+    </section>
+</template>
