@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03 — v-for</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    section { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+    button { margin: 0.25rem 0.5rem 0.25rem 0; }
+    ul { padding-left: 1.25rem; }
+    .muted { color: #666; font-size: 0.9rem; }
+    .pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; background: #eee; margin: 0.15rem; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>v-for</h1>
+
+    <section>
+      <h2>1. Array + :key</h2>
+      <button type="button" @click="addUser">Add user</button>
+      <button type="button" @click="shuffleUsers">Shuffle</button>
+      <ul>
+        <li v-for="u in users" :key="u.id">
+          {{ u.name }} (id: {{ u.id }})
+        </li>
+      </ul>
+      <p class="muted">Stable <code>id</code> keeps the correct row tied to data after shuffle.</p>
+    </section>
+
+    <section>
+      <h2>2. Index when you need it</h2>
+      <ul>
+        <li v-for="(color, i) in colors" :key="color">
+          #{{ i + 1 }} — {{ color }}
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Object iteration</h2>
+      <dl>
+        <template v-for="(val, key) in settings" :key="key">
+          <dt><strong>{{ key }}</strong></dt>
+          <dd>{{ val }}</dd>
+        </template>
+      </dl>
+    </section>
+
+    <section>
+      <h2>4. v-for integer range</h2>
+      <span v-for="n in 5" :key="n" class="pill">{{ n }}</span>
+    </section>
+
+    <section>
+      <h2>5. v-for + v-if (correct pattern)</h2>
+      <p class="muted">Filter in the loop with a wrapper <code>&lt;template&gt;</code> so <code>v-if</code> is not on the same node as <code>v-for</code>.</p>
+      <ul>
+        <template v-for="task in tasks" :key="task.id">
+          <li v-if="task.done">✓ {{ task.text }}</li>
+        </template>
+      </ul>
+      <p>Undone tasks (computed list — preferred for clarity):</p>
+      <ul>
+        <li v-for="t in undoneTasks" :key="t.id">{{ t.text }}</li>
+      </ul>
+    </section>
+  </div>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          nextId: 4,
+          users: [
+            { id: 1, name: 'Ada' },
+            { id: 2, name: 'Lin' },
+            { id: 3, name: 'Omar' }
+          ],
+          colors: ['teal', 'coral', 'indigo'],
+          settings: { theme: 'dark', locale: 'en-US', notifications: 'on' },
+          tasks: [
+            { id: 1, text: 'Learn v-for', done: true },
+            { id: 2, text: 'Learn v-model', done: false },
+            { id: 3, text: 'Ship feature', done: false }
+          ]
+        };
+      },
+      computed: {
+        undoneTasks() {
+          return this.tasks.filter(t => !t.done);
+        }
+      },
+      methods: {
+        addUser() {
+          this.users.push({ id: this.nextId++, name: 'User ' + (this.nextId - 1) });
+        },
+        shuffleUsers() {
+          this.users = [...this.users].sort(() => Math.random() - 0.5);
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

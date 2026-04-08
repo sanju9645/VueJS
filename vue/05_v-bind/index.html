@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 — v-bind</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    section { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+    .active { font-weight: bold; color: #0a58ca; }
+    .warn { background: #fff3cd; padding: 0.25rem 0.5rem; border-radius: 4px; }
+    .pill { padding: 0.2rem 0.6rem; border-radius: 6px; display: inline-block; margin: 0.2rem; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .muted { color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>v-bind (<code>:</code>)</h1>
+
+    <section>
+      <h2>:href and title</h2>
+      <p><a :href="linkUrl" :title="linkTitle">Dynamic link</a></p>
+      <button type="button" @click="linkUrl = 'https://vuejs.org'">Point to Vue docs</button>
+    </section>
+
+    <section>
+      <h2>:class object</h2>
+      <label><input type="checkbox" v-model="isActive"> Active style</label>
+      <label><input type="checkbox" v-model="isWarn"> Warn style</label>
+      <p :class="{ active: isActive, warn: isWarn }">This paragraph toggles classes.</p>
+    </section>
+
+    <section>
+      <h2>:class array</h2>
+      <span :class="[baseClass, isWarn ? 'warn' : '']" class="pill">Array syntax</span>
+    </section>
+
+    <section>
+      <h2>:style object</h2>
+      <label>R <input type="range" min="0" max="255" v-model.number="r"></label>
+      <label>G <input type="range" min="0" max="255" v-model.number="g"></label>
+      <label>B <input type="range" min="0" max="255" v-model.number="b"></label>
+      <p :style="{ backgroundColor: `rgb(${r},${g},${b})`, padding: '12px', borderRadius: '8px' }">
+        RGB({{ r }}, {{ g }}, {{ b }})
+      </p>
+    </section>
+
+    <section>
+      <h2>Boolean attribute :disabled</h2>
+      <label><input type="checkbox" v-model="canSubmit"> Can submit</label>
+      <button type="button" :disabled="!canSubmit">Submit</button>
+    </section>
+
+    <section>
+      <h2>v-bind object merge</h2>
+      <input v-bind="inputAttrs">
+      <p class="muted"><code>inputAttrs</code> spreads <code>type</code>, <code>placeholder</code>, <code>autocomplete</code>.</p>
+    </section>
+  </div>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          linkUrl: 'https://example.com',
+          linkTitle: 'Example',
+          isActive: true,
+          isWarn: false,
+          baseClass: 'pill',
+          r: 100,
+          g: 149,
+          b: 237,
+          canSubmit: false,
+          inputAttrs: {
+            type: 'text',
+            placeholder: 'Spread attributes',
+            autocomplete: 'off'
+          }
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

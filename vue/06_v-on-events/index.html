@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06 — v-on events</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    section { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+    .outer { padding: 1rem; background: #e8f4ff; }
+    .inner { padding: 1rem; background: #fff; border: 1px dashed #333; }
+    pre { background: #f5f5f5; padding: 0.5rem; font-size: 0.85rem; }
+    .log { max-height: 6rem; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>v-on (<code>@</code>)</h1>
+
+    <section>
+      <h2>Method vs inline</h2>
+      <button type="button" @click="increment">+1 via method</button>
+      <button type="button" @click="count += 2">+2 inline</button>
+      <p>count = <strong>{{ count }}</strong></p>
+      <button type="button" @click="logEvent($event)">Log event type</button>
+      <pre class="log">{{ lastEvent }}</pre>
+    </section>
+
+    <section>
+      <h2>.stop and .prevent</h2>
+      <div class="outer" @click="log('outer')">
+        Outer (click logs)
+        <div class="inner" @click.stop="log('inner — stop propagation')">
+          Inner — click does not bubble to outer
+        </div>
+      </div>
+      <form @submit.prevent="log('submit prevented — no page reload')">
+        <button type="submit">Submit (.prevent)</button>
+      </form>
+      <pre class="log">{{ bubbleLog.join('\n') }}</pre>
+    </section>
+
+    <section>
+      <h2>Keyboard modifiers</h2>
+      <p>Focus the input and press <kbd>Enter</kbd> or <kbd>Escape</kbd>.</p>
+      <input type="text" v-model="note" placeholder="Type here"
+        @keyup.enter="onEnterKey"
+        @keyup.esc="onEscKey">
+      <pre class="log">{{ keyLog.join('\n') }}</pre>
+    </section>
+  </div>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          count: 0,
+          lastEvent: '',
+          bubbleLog: [],
+          keyLog: [],
+          note: ''
+        };
+      },
+      methods: {
+        increment() {
+          this.count += 1;
+        },
+        logEvent(e) {
+          this.lastEvent = e ? e.type + ' on ' + e.target.tagName : '';
+        },
+        log(msg) {
+          this.bubbleLog.unshift(msg);
+          this.bubbleLog = this.bubbleLog.slice(0, 12);
+        },
+        onEnterKey() {
+          this.keyLog.unshift('Enter — value: ' + this.note);
+          this.keyLog = this.keyLog.slice(0, 8);
+        },
+        onEscKey() {
+          this.note = '';
+          this.keyLog.unshift('Esc — cleared field');
+          this.keyLog = this.keyLog.slice(0, 8);
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

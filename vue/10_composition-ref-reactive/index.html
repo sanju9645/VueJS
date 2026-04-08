@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10 — Composition API (CDN)</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    section { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+    pre { background: #f5f5f5; padding: 0.75rem; font-size: 0.85rem; }
+    .muted { color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>Composition API + CDN</h1>
+
+    <section>
+      <h2><code>ref</code> (primitive)</h2>
+      <p>count = <strong>{{ count }}</strong> (doubled: {{ doubled }})</p>
+      <button type="button" @click="increment">+1</button>
+    </section>
+
+    <section>
+      <h2><code>reactive</code> object</h2>
+      <label>User <input v-model="user.name"></label>
+      <label>Age <input type="number" v-model.number="user.age"></label>
+      <pre>{{ user }}</pre>
+    </section>
+
+    <section>
+      <h2><code>watch</code> + <code>onMounted</code></h2>
+      <input v-model="note" placeholder="Type to watch">
+      <p class="muted">{{ watchMsg }}</p>
+      <p class="muted">{{ mountMsg }}</p>
+    </section>
+  </div>
+  <script>
+    const { createApp, ref, reactive, computed, watch, onMounted } = Vue;
+
+    createApp({
+      setup() {
+        const count = ref(0);
+        const doubled = computed(() => count.value * 2);
+        const increment = () => {
+          count.value += 1;
+        };
+
+        const user = reactive({ name: 'Lin', age: 30 });
+
+        const note = ref('');
+        const watchMsg = ref('Edit the field above.');
+        watch(note, (v) => {
+          watchMsg.value = `note changed → length ${v.length}`;
+        });
+
+        const mountMsg = ref('');
+        onMounted(() => {
+          mountMsg.value = 'onMounted ran — refs/DOM are ready.';
+        });
+
+        return {
+          count,
+          doubled,
+          increment,
+          user,
+          note,
+          watchMsg,
+          mountMsg
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

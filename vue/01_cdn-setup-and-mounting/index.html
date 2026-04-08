@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 — CDN setup & mounting</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    button { margin-right: 0.5rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <button type="button" @click="reverseMessage">Reverse text</button>
+    <button type="button" @click="reset">Reset</button>
+  </div>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          title: 'Vue 3 + CDN',
+          message: 'Hello from createApp + mount'
+        };
+      },
+      methods: {
+        reverseMessage() {
+          this.message = this.message.split('').reverse().join('');
+        },
+        reset() {
+          this.message = 'Hello from createApp + mount';
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

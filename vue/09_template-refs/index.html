@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>09 — template refs</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    section { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+    input { margin: 0.25rem 0; display: block; }
+    .muted { color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>Template <code>ref</code> + <code>$refs</code></h1>
+
+    <section>
+      <h2>Focus with ref</h2>
+      <input ref="emailEl" type="email" v-model="email" placeholder="email">
+      <button type="button" @click="focusEmail">Focus input via $refs</button>
+      <p class="muted">Open after click: field should be focused (if browser allows).</p>
+    </section>
+
+    <section>
+      <h2>Read DOM value</h2>
+      <button type="button" @click="readEmail">Read .value from ref</button>
+      <p>Last read: <code>{{ lastRead }}</code></p>
+    </section>
+
+    <section>
+      <h2>Refs inside <code>v-for</code> (function ref)</h2>
+      <p class="muted">Bind <code>:ref</code> to a function so each row registers its element (Vue 3 recommended pattern).</p>
+      <ul>
+        <li v-for="n in 3" :key="n" :ref="el => setItemRef(el, n)">Row {{ n }}</li>
+      </ul>
+      <button type="button" @click="logRefs">Log collected row texts</button>
+      <pre>{{ refLog }}</pre>
+    </section>
+  </div>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          email: 'dev@example.com',
+          lastRead: '—',
+          rowEls: {},
+          refLog: ''
+        };
+      },
+      methods: {
+        focusEmail() {
+          this.$nextTick(() => {
+            const el = this.$refs.emailEl;
+            if (el && el.focus) el.focus();
+          });
+        },
+        readEmail() {
+          const el = this.$refs.emailEl;
+          this.lastRead = el ? el.value : '(no ref)';
+        },
+        setItemRef(el, n) {
+          if (el) this.rowEls[n] = el;
+        },
+        logRefs() {
+          const texts = [1, 2, 3].map(n => this.rowEls[n] ? this.rowEls[n].textContent.trim() : '?');
+          this.refLog = texts.join(' | ');
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

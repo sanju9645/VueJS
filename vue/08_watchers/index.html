@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>08 — watch</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    section { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+    pre { background: #f5f5f5; padding: 0.75rem; font-size: 0.85rem; max-height: 10rem; overflow: auto; }
+    .muted { color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>watch</h1>
+
+    <section>
+      <h2>Simulated async search</h2>
+      <input v-model="search" placeholder="Type to search (debounced effect)">
+      <p class="muted">Watcher clears previous timer and “fetches” 400ms after you stop typing.</p>
+      <pre>{{ searchLog.join('\n') }}</pre>
+    </section>
+
+    <section>
+      <h2>watch with immediate</h2>
+      <button type="button" @click="count++">count++</button>
+      <p>count = {{ count }}</p>
+      <pre>{{ countLog.join('\n') }}</pre>
+    </section>
+  </div>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          search: '',
+          searchLog: [],
+          searchTimer: null,
+          count: 0,
+          countLog: []
+        };
+      },
+      watch: {
+        search(newVal) {
+          clearTimeout(this.searchTimer);
+          this.searchTimer = setTimeout(() => {
+            this.searchLog.unshift(`[${new Date().toLocaleTimeString()}] “${newVal}” → OK (fake API)`);
+            this.searchLog = this.searchLog.slice(0, 12);
+          }, 400);
+        },
+        count: {
+          immediate: true,
+          handler(newVal, oldVal) {
+            this.countLog.unshift(`count is ${newVal} (was ${oldVal === undefined ? '∅' : oldVal})`);
+            this.countLog = this.countLog.slice(0, 10);
+          }
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

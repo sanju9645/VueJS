@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>04 — v-model</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    section { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+    label { display: block; margin: 0.5rem 0; }
+    pre { background: #f5f5f5; padding: 0.75rem; overflow: auto; font-size: 0.85rem; }
+    .inline label { display: inline; margin-right: 1rem; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>v-model</h1>
+
+    <section>
+      <h2>Text & textarea</h2>
+      <label>Name <input type="text" v-model="name" placeholder="Type here"></label>
+      <label>Bio <textarea v-model="bio" rows="3" cols="40"></textarea></label>
+      <pre>{{ { name, bio } }}</pre>
+    </section>
+
+    <section>
+      <h2>.number and .trim</h2>
+      <label>Age (v-model.number) <input type="number" v-model.number="age"></label>
+      <label>Code (v-model.trim) <input type="text" v-model.trim="code"></label>
+      <pre>{{ { age, ageType: typeof age, code } }}</pre>
+    </section>
+
+    <section>
+      <h2>.lazy (sync on change / blur)</h2>
+      <label>Lazy field <input type="text" v-model.lazy="lazyText"></label>
+      <p>Current value: <code>{{ lazyText }}</code> — updates when you leave the field.</p>
+    </section>
+
+    <section>
+      <h2>Single checkbox (boolean)</h2>
+      <label><input type="checkbox" v-model="agree"> I agree</label>
+      <p>agree = <strong>{{ agree }}</strong></p>
+    </section>
+
+    <section>
+      <h2>Radio group</h2>
+      <div class="inline">
+        <label><input type="radio" v-model="plan" value="free"> Free</label>
+        <label><input type="radio" v-model="plan" value="pro"> Pro</label>
+        <label><input type="radio" v-model="plan" value="team"> Team</label>
+      </div>
+      <p>plan = <strong>{{ plan }}</strong></p>
+    </section>
+
+    <section>
+      <h2>Checkbox group (array)</h2>
+      <label><input type="checkbox" v-model="tags" value="vue"> Vue</label>
+      <label><input type="checkbox" v-model="tags" value="cdn"> CDN</label>
+      <label><input type="checkbox" v-model="tags" value="legacy"> Legacy app</label>
+      <pre>{{ tags }}</pre>
+    </section>
+
+    <section>
+      <h2>Select</h2>
+      <label>Country
+        <select v-model="country">
+          <option disabled value="">Pick one</option>
+          <option>US</option>
+          <option>CA</option>
+          <option>MX</option>
+        </select>
+      </label>
+      <label><input type="checkbox" v-model="multi"> Multi-select city</label>
+      <select v-if="multi" v-model="cities" multiple style="min-height:5rem;width:100%;">
+        <option>NY</option>
+        <option>LA</option>
+        <option>Toronto</option>
+      </select>
+      <pre>{{ { country, cities } }}</pre>
+    </section>
+  </div>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          name: '',
+          bio: '',
+          age: 0,
+          code: '  spaced  ',
+          lazyText: 'edit me',
+          agree: false,
+          plan: 'free',
+          tags: ['vue'],
+          country: '',
+          multi: false,
+          cities: []
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
